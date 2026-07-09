@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: db_keuangan
+    restart: always
+    environment:
+      POSTGRES_DB: keuangan_pribadi
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: bismillah
+    ports:
+      - "5434:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d
+
+  app:
+    build: .
+    container_name: app_keuangan
+    restart: always
+    ports:
+      - "8282:8080"  # Akses lewat localhost:8282
+    depends_on:
+      - db
+    environment:
+      # PENTING: Gunakan 'db' sebagai hostname, bukan localhost
+      DB_URL: jdbc:postgresql://db:5432/keuangan_pribadi
+      DB_USER: postgres
+      DB_PASS: bismillah
+
+volumes:
+  db_data:
